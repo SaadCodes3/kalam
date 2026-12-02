@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalam — كلام</title>
+<meta name="theme-color" content="#14584a"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1b;--mut:#6b6a64;--line:#e3e1d8;--acc:#1f6f5c;--accbg:#e3f1ed;--bad:#b4472f;--badbg:#f8e6e1;--hl:#fff1a8;--gold:#b7791f}
+@media(prefers-color-scheme:dark){:root{--bg:#161614;--card:#222220;--ink:#f1efe8;--mut:#a09e94;--line:#34332f;--acc:#5fc3a8;--accbg:#1e332d;--bad:#e8856c;--badbg:#3a231d;--hl:#5a4d10;--gold:#e0b04a}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,'Noto Sans Arabic','Segoe UI',Tahoma,sans-serif;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:14px 16px 96px}
+button,select,input,textarea{font-family:inherit;color:inherit}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+h1{font-size:20px;margin:0;display:flex;align-items:center;gap:9px;direction:ltr}
+h1 .lg{width:34px;height:34px}
+h1 small{font-size:15px;color:var(--mut);font-weight:500;margin-inline-start:4px}
+.chips{display:flex;gap:6px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.count{text-align:center;color:var(--mut);font-size:13px;margin:12px 0 8px}
+.scene{perspective:1000px}
+.card{position:relative;min-height:320px;cursor:pointer;transform-style:preserve-3d;transition:transform .45s}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:auto}
+.back{transform:rotateY(180deg)}
+.en{font-size:42px;font-weight:700;direction:ltr;word-break:break-word}
+.pos{margin-top:8px;color:var(--mut);font-size:14px;direction:ltr}
+.hint{position:absolute;bottom:14px;color:var(--mut);font-size:12px}
+.ar{font-size:30px;font-weight:700;color:var(--acc)}
+.ex{margin-top:16px;font-size:17px;direction:ltr;line-height:1.5}
+mark{background:var(--hl);color:inherit;border-radius:4px;padding:0 3px}
+.note{margin-top:12px;font-size:14px;color:var(--mut);line-height:1.6}
+.spk{position:absolute;top:12px;left:12px;background:var(--accbg);color:var(--acc);border:0;border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer}
+.row{display:flex;gap:10px;margin-top:14px}
+.row button{flex:1;padding:14px;border-radius:12px;border:0;font-size:17px;font-weight:700;cursor:pointer}
+.no{background:var(--badbg);color:var(--bad)}.yes{background:var(--accbg);color:var(--acc)}
+.row button:disabled{opacity:.35;cursor:default}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:12px}
+.center{text-align:center}
+.box h2{margin:0 0 8px;font-size:18px}.box p{color:var(--mut);margin:6px 0;line-height:1.7}
+.btn{background:var(--acc);color:var(--bg);border:0;border-radius:10px;padding:11px 18px;font-size:16px;font-weight:700;cursor:pointer}
+.btn.sec{background:var(--accbg);color:var(--acc)}
+.keys{color:var(--mut);font-size:12px;text-align:center;margin-top:10px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav div{display:flex;width:100%;max-width:560px}
+nav button{flex:1;background:none;border:0;padding:9px 0 8px;font-size:11px;color:var(--mut);cursor:pointer}
+nav button b{display:block;font-size:20px;font-weight:400}
+nav button.on{color:var(--acc);font-weight:700}
+.q-en{font-size:36px;font-weight:700;direction:ltr;text-align:center;margin:6px 0 4px}
+.opts{display:grid;gap:8px;margin-top:14px}
+.opt{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px;font-size:18px;cursor:pointer;text-align:center}
+.opt.ok{background:var(--accbg);border-color:var(--acc);color:var(--acc);font-weight:700}
+.opt.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.cloze{font-size:20px;direction:ltr;text-align:left;line-height:1.7;margin:10px 0}
+.blank{display:inline-block;min-width:80px;border-bottom:2px solid var(--acc)}
+.inp{width:100%;font-size:20px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);direction:ltr;text-align:left}
+.fb{margin-top:12px;font-weight:700}
+.fb.ok{color:var(--acc)}.fb.bad{color:var(--bad)}
+.search{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px}
+.filters{display:flex;gap:6px;overflow-x:auto;margin:10px 0;padding-bottom:4px}
+.filters button{white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.filters button.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.item .t{flex:1;min-width:0}
+.item .w{font-weight:700;direction:ltr;text-align:right}
+.item .m{color:var(--mut);font-size:14px}
+.item .ac{display:flex;flex-direction:column;gap:5px}
+.mini{border:0;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;background:var(--accbg);color:var(--acc);white-space:nowrap}
+.mini.off{background:var(--line);color:var(--mut)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:var(--mut)}
+.chart{display:flex;align-items:flex-end;gap:4px;height:80px;margin-top:10px}
+.chart i{flex:1;background:var(--acc);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}
+.lab{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:4px;direction:ltr}
+label.set{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:15px}
+select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:14px}
+textarea{width:100%;height:70px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:12px;direction:ltr;padding:8px}
+.f{display:block;width:100%;margin:6px 0;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.f.l{direction:ltr;text-align:left}
+.msg{margin-top:10px;font-size:14px;line-height:1.7}
+.msg.ok{color:var(--acc)}.msg.bad{color:var(--bad)}
+.link{background:none;border:0;color:var(--mut);font-size:13px;text-decoration:underline;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1><svg class="lg" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a9d84"/><stop offset="1" stop-color="#0d3b32"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g1)"/><path d="M146 170a52 52 0 0 1 52-52h116a52 52 0 0 1 52 52v108a52 52 0 0 1-52 52H236l-62 54v-54h-28z" fill="#fff"/><g fill="none" stroke="#14584a" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"><path d="M214 172V276"/><path d="M300 170L214 226"/><path d="M238 214L304 278"/></g><circle cx="352" cy="132" r="38" fill="#ffd60a" stroke="#14584a" stroke-width="10"/></svg><span>Kalam <small>كلام</small></span></h1><div class="chips"><span class="chip" id="cStreak">🔥 0</span><span class="chip" id="cToday">0/20</span></div></header>
+  <div id="main"></div>
+</div>
+<nav><div>
+  <button data-v="study"><b>🃏</b>مذاكرة</button>
+  <button data-v="quiz"><b>✍️</b>اختبار</button>
+  <button data-v="add"><b>➕</b>إضافة</button>
+  <button data-v="lib"><b>📚</b>المكتبة</button>
+  <button data-v="me"><b>📊</b>إحصائيات</button>
+</div></nav>
+<script>
+const K2='flashcards-v2',K1='flashcards-v1',INT=[0,1,3,7,14,30];
+let words=[],byRow={};
+let st={cards:{},deck:[],out:[],added:[],nid:0,newDay:0,newCount:0,extra:0,limit:10,goal:20,auto:false,log:{},tot:0};
+let base=[];
+function syncWords(){words=base.concat(st.added);byRow={};words.forEach(w=>byRow[w.r]=w)}
+let view='study',queue=[],pos=0,flipped=false;
+let lib={q:'',f:'all',shown:60};
+let qz=null;
+const $=id=>document.getElementById(id);
+const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hl=e=>esc(e).replace(/&quot;([^&]+?)&quot;/g,'<mark>$1</mark>');
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function save(){try{localStorage.setItem(K2,JSON.stringify(st))}catch(e){}}
+function load(){
+  try{const s=JSON.parse(localStorage.getItem(K2));if(s&&s.cards){st=Object.assign(st,s);return}}catch(e){}
+  try{const o=JSON.parse(localStorage.getItem(K1));
+    if(o&&o.cards){const ys=words.filter(w=>w.y).map(w=>w.r);
+      for(const k in o.cards){if(ys[k]!=null)st.cards[ys[k]]=o.cards[k]}
+      st.limit=o.limit||10;save()}}catch(e){}
+}
+const inDeck=w=>st.out.includes(w.r)?false:(w.y||st.deck.includes(w.r));
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+function streak(){let d=today(),s=0;if(!st.log[d])d--;while(st.log[d]>0){s++;d--}return s}
+function bump(){const t=today();st.log[t]=(st.log[t]||0)+1;st.tot++;
+  const keys=Object.keys(st.log);if(keys.length>90)keys.sort((a,b)=>a-b).slice(0,keys.length-90).forEach(k=>delete st.log[k])}
+function header(){const n=st.log[today()]||0;$('cStreak').textContent='🔥 '+streak();$('cToday').textContent=n+'/'+st.goal}
+
+/* ---------- study ---------- */
+function build(){
+  const t=today();
+  if(st.newDay!==t){st.newDay=t;st.newCount=0;st.extra=0}
+  const due=[],fresh=[];
+  words.forEach(w=>{if(!inDeck(w))return;const c=st.cards[w.r];if(c){if(c.d<=t)due.push(w.r)}else fresh.push(w.r)});
+  const room=Math.max(0,st.limit+st.extra-st.newCount);
+  queue=shuffle(due).concat(fresh.slice(0,room));pos=0;flipped=false;
+}
+function viewStudy(){
+  const m=$('main');
+  if(pos>=queue.length){
+    const left=words.filter(w=>inDeck(w)&&!st.cards[w.r]).length;
+    m.innerHTML='<div class="box center"><h2>خلصت جلسة النهارده 🎉</h2><p>الكلمات اللي مش عارفها هترجعلك بكرة في المراجعة.</p>'+
+      (left?'<button class="btn" id="more">ذاكر 5 كلمات جديدة كمان</button>':'<p>مفيش كلمات جديدة في المذاكرة. ضيف من المكتبة.</p>')+'</div>';
+    const b=$('more');if(b)b.onclick=()=>{st.extra+=5;save();build();render()};
+    return;
+  }
+  const w=byRow[queue[pos]];
+  m.innerHTML='<div class="count">'+(pos+1)+' / '+queue.length+'</div>'+
+  '<div class="scene"><div class="card'+(flipped?' flip':'')+'" id="card">'+
+  '<div class="face"><button class="spk" id="spk" aria-label="نطق">🔊</button><div class="en">'+esc(w.w)+'</div><div class="pos">'+esc(w.p)+'</div><div class="hint">دوس على البطاقة عشان تشوف المعنى</div></div>'+
+  '<div class="face back"><div class="ar">'+esc(w.m)+'</div><div class="ex">'+hl(w.e)+'</div>'+(w.n?'<div class="note">'+esc(w.n)+'</div>':'')+'</div>'+
+  '</div></div><div class="row"><button class="no" id="no"'+(flipped?'':' disabled')+'>لسه مش عارفها</button><button class="yes" id="yes"'+(flipped?'':' disabled')+'>عارفها</button></div>'+
+  '<div class="keys">مسطرة = قلب · ← لسه · → عارفها</div>';
+  $('card').onclick=flip;
+  $('spk').onclick=e=>{e.stopPropagation();speak(w.w)};
+  $('no').onclick=()=>answer(false);$('yes').onclick=()=>answer(true);
+  if(st.auto&&!flipped)speak(w.w);
+}
+function flip(){if(view!=='study'||pos>=queue.length)return;flipped=!flipped;const c=$('card');if(c)c.classList.toggle('flip',flipped);['no','yes'].forEach(i=>{const b=$(i);if(b)b.disabled=!flipped});
+  if(flipped&&st.auto){speak(byRow[queue[pos]].e.replace(/"/g,''))}}
+function answer(ok){
+  if(view!=='study'||!flipped||pos>=queue.length)return;
+  const r=queue[pos],t=today();let c=st.cards[r];
+  if(!c){c=st.cards[r]={b:0,d:t,l:0};st.newCount++}
+  if(ok){c.b=Math.min(c.b+1,5);c.d=t+INT[c.b]}
+  else{c.b=0;c.d=t;c.l=(c.l||0)+1;queue.splice(Math.min(queue.length,pos+5),0,r)}
+  bump();save();pos++;flipped=false;render();
+}
+
+/* ---------- quiz ---------- */
+const quoted=w=>{const m=w.e.match(/"([^"]+)"/);return m?m[1]:null};
+function startQuiz(){
+  const pool=words.filter(w=>inDeck(w)&&st.cards[w.r]);
+  if(pool.length<4){qz={err:true};return}
+  pool.sort((a,b)=>st.cards[a.r].b-st.cards[b.r].b||Math.random()-.5);
+  const pick=shuffle(pool.slice(0,Math.min(10,pool.length)));
+  const all=words.filter(inDeck);const src=all.length>=8?all:words;
+  qz={items:pick.map((w,i)=>{
+    const q=quoted(w);
+    if(i%2===1&&q){return{t:'cloze',w,ans:q}}
+    const ms=new Set([w.m]);const d=shuffle(src.slice());
+    for(const x of d){if(ms.size>=4)break;if(x.m&&!ms.has(x.m))ms.add(x.m)}
+    return{t:'mcq',w,opts:shuffle([...ms])}}),i:0,score:0,wrong:[],done:false,answered:false,res:null};
+}
+function grade(ok,w){if(ok){qz.score++}else{qz.wrong.push(w);const c=st.cards[w.r];if(c){c.b=0;c.d=today();c.l=(c.l||0)+1}}bump();save();header()}
+function viewQuiz(){
+  const m=$('main');
+  if(!qz){m.innerHTML='<div class="box center"><h2>اختبار سريع ✍️</h2><p>10 أسئلة من الكلمات اللي ذاكرتها: اختيار من متعدد، وكتابة الكلمة الناقصة في الجملة.</p><button class="btn" id="go">ابدأ</button></div>';$('go').onclick=()=>{startQuiz();render()};return}
+  if(qz.err){m.innerHTML='<div class="box center"><h2>لسه بدري</h2><p>لازم تذاكر 4 كلمات على الأقل من البطاقات الأول.</p><button class="btn" id="ok">تمام</button></div>';$('ok').onclick=()=>{qz=null;view='study';render()};return}
+  if(qz.i>=qz.items.length){
+    m.innerHTML='<div class="box center"><h2>النتيجة: '+qz.score+' / '+qz.items.length+'</h2>'+
+    (qz.wrong.length?'<p>الكلمات اللي غلطت فيها (هترجعلك في المراجعة):</p>'+qz.wrong.map(w=>'<p style="margin:2px"><b dir="ltr">'+esc(w.w)+'</b> — '+esc(w.m)+'</p>').join(''):'<p>كله صح! 👏</p>')+
+    '<br><button class="btn" id="again">اختبار تاني</button></div>';
+    $('again').onclick=()=>{startQuiz();render()};return}
+  const it=qz.items[qz.i],w=it.w;
+  let h='<div class="count">'+(qz.i+1)+' / '+qz.items.length+'</div><div class="box">';
+  if(it.t==='mcq'){
+    h+='<div class="q-en">'+esc(w.w)+'</div><div class="pos center">'+esc(w.p)+'</div><div class="opts">'+
+    it.opts.map((o,k)=>'<button class="opt" data-k="'+k+'">'+esc(o)+'</button>').join('')+'</div>';
+  }else{
+    const s=esc(w.e).replace(/&quot;([^&]+?)&quot;/,'<span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>').replace(/&quot;([^&]+?)&quot;/g,'$1');
+    h+='<p class="center">اكتب الكلمة الناقصة — المعنى: <b>'+esc(w.m)+'</b></p><div class="cloze">'+s+'</div>'+
+    '<input class="inp" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type here">'+
+    '<div class="row"><button class="yes" id="chk">تأكيد</button><button class="no" id="skip">مش عارفها</button></div>';
+  }
+  h+='<div id="fb"></div></div>';
+  m.innerHTML=h;
+  if(it.t==='mcq'){
+    m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      if(qz.answered)return;qz.answered=true;
+      const ok=it.opts[b.dataset.k]===w.m;
+      m.querySelectorAll('.opt').forEach(x=>{if(it.opts[x.dataset.k]===w.m)x.classList.add('ok')});
+      if(!ok)b.classList.add('bad');
+      grade(ok,w);nextBtn();
+    });
+  }else{
+    const check=giveUp=>{
+      if(qz.answered)return;qz.answered=true;
+      const v=$('inp').value.trim().toLowerCase();
+      const ok=!giveUp&&(v===it.ans.toLowerCase()||v===w.w.toLowerCase());
+      $('fb').innerHTML='<div class="fb '+(ok?'ok':'bad')+'">'+(ok?'صح ✓':'الإجابة: '+esc(it.ans))+'</div>';
+      $('inp').disabled=true;grade(ok,w);nextBtn();
+    };
+    $('chk').onclick=()=>check(false);$('skip').onclick=()=>check(true);
+    $('inp').onkeydown=e=>{if(e.key==='Enter')check(false)};
+    $('inp').focus();
+  }
+}
+function nextBtn(){
+  const d=document.createElement('div');d.className='row';
+  d.innerHTML='<button class="btn" style="flex:1" id="nx">'+(qz.i+1>=qz.items.length?'شوف النتيجة':'التالي')+'</button>';
+  $('fb').appendChild(d);
+  $('nx').onclick=()=>{qz.i++;qz.answered=false;render()};
+  $('nx').focus();
+}
+
+/* ---------- library ---------- */
+const FILTERS=[['all','الكل'],['deck','في المذاكرة'],['y','الصفراء'],['no','برا المذاكرة'],['hard','الصعبة']];
+function libList(){
+  const q=lib.q.trim().toLowerCase();
+  let r=words.filter(w=>{
+    if(q&&!(w.w.toLowerCase().includes(q)||w.m.includes(q)))return false;
+    const c=st.cards[w.r];
+    switch(lib.f){case 'deck':return inDeck(w);case 'y':return w.y;case 'no':return !inDeck(w);case 'hard':return c&&(c.l||0)>=2;}
+    return true});
+  const total=r.length;r=r.slice(0,lib.shown);
+  $('list').innerHTML=r.map(w=>{
+    const d=inDeck(w),c=st.cards[w.r];
+    return '<div class="item"><div class="t"><div class="w">'+(w.y?'🟡 ':w.add?'🆕 ':'')+esc(w.w)+' <small style="color:var(--mut);font-weight:400">'+esc(w.p)+'</small></div><div class="m">'+esc(w.m)+'</div></div><div class="ac">'+
+    '<button class="mini'+(d?'':' off')+'" data-t="'+w.r+'">'+(d?'في المذاكرة ✓':'+ ضيف')+'</button>'+
+    (d&&!(c&&c.b>=5)?'<button class="mini off" data-k="'+w.r+'">عارفها خلاص</button>':'')+'</div></div>'}).join('')||'<p class="center" style="color:var(--mut)">مفيش نتائج</p>';
+  $('moreL').style.display=total>lib.shown?'block':'none';
+  $('cntL').textContent=total+' كلمة';
+}
+function viewLib(){
+  $('main').innerHTML='<input class="search" id="sq" placeholder="دور على كلمة (إنجليزي أو عربي)" value="'+esc(lib.q)+'">'+
+  '<div class="filters">'+FILTERS.map(f=>'<button data-f="'+f[0]+'" class="'+(lib.f===f[0]?'on':'')+'">'+f[1]+'</button>').join('')+'</div>'+
+  '<div class="count" id="cntL" style="margin-top:0"></div><div id="list"></div><div class="center"><button class="btn sec" id="moreL">المزيد</button></div>';
+  $('sq').oninput=e=>{lib.q=e.target.value;lib.shown=60;libList()};
+  document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{lib.f=b.dataset.f;lib.shown=60;viewLib()});
+  $('moreL').onclick=()=>{lib.shown+=60;libList()};
+  $('list').onclick=e=>{
+    const t=e.target.dataset;
+    if(t.t){const r=+t.t,w=byRow[r];
+      if(inDeck(w)){st.deck=st.deck.filter(x=>x!==r);if(!st.out.includes(r))st.out.push(r)}
+      else{st.out=st.out.filter(x=>x!==r);if(!st.deck.includes(r))st.deck.push(r)}
+      save();libList()}
+    else if(t.k){const r=+t.k;st.cards[r]={b:5,d:today()+30,l:(st.cards[r]||{}).l||0};save();libList()}
+  };
+  libList();
+}
+
+/* ---------- stats & settings ---------- */
+function viewMe(){
+  let nw=0,ln=0,dn=0,hard=0;
+  words.forEach(w=>{if(!inDeck(w))return;const c=st.cards[w.r];if(!c)nw++;else if(c.b>=4)dn++;else ln++;if(c&&(c.l||0)>=2)hard++});
+  const t=today(),days=[];for(let i=13;i>=0;i--)days.push(st.log[t-i]||0);
+  const mx=Math.max(1,...days),n=st.log[t]||0,tot=nw+ln+dn;
+  $('main').innerHTML=
+  '<div class="grid3"><div class="stat"><b>🔥 '+streak()+'</b><span>أيام متتالية</span></div><div class="stat"><b>'+st.tot+'</b><span>مراجعة كلية</span></div><div class="stat"><b>'+hard+'</b><span>كلمات صعبة</span></div></div>'+
+  '<div class="box"><h2>هدف النهارده: '+n+' / '+st.goal+'</h2><div class="bar"><i style="width:'+Math.min(100,n/st.goal*100)+'%"></i></div></div>'+
+  '<div class="box"><h2>آخر 14 يوم</h2><div class="chart">'+days.map(d=>'<i style="height:'+(d/mx*100)+'%" title="'+d+'"></i>').join('')+'</div><div class="lab"><span>-14</span><span>اليوم</span></div></div>'+
+  '<div class="box"><h2>الكلمات في المذاكرة ('+tot+')</h2><div class="bar"><i style="width:'+(tot?dn/tot*100:0)+'%"></i></div><p>جديدة: '+nw+' · بتتعلم: '+ln+' · اتثبتت: '+dn+'</p></div>'+
+  '<div class="box"><h2>الإعدادات</h2>'+
+  '<label class="set">كلمات جديدة يومياً<select id="lim">'+[5,10,15,20,30].map(x=>'<option'+(st.limit===x?' selected':'')+'>'+x+'</option>').join('')+'</select></label>'+
+  '<label class="set">هدف المراجعات اليومي<select id="goal">'+[10,20,30,50,100].map(x=>'<option'+(st.goal===x?' selected':'')+'>'+x+'</option>').join('')+'</select></label>'+
+  '<label class="set">نطق تلقائي<input type="checkbox" id="auto"'+(st.auto?' checked':'')+'></label></div>'+
+  '<div class="box"><h2>نسخة احتياطية</h2><p>التقدم محفوظ في المتصفح ده بس. انسخ الكود ده وحطه في أي جهاز تاني.</p>'+
+  '<textarea id="exp" readonly></textarea><div class="row"><button class="btn sec" id="cp" style="flex:1">نسخ</button></div>'+
+  '<p style="margin-top:14px">استرجاع من كود:</p><textarea id="imp" placeholder="الصق الكود هنا"></textarea>'+
+  '<div class="row"><button class="btn" id="doimp" style="flex:1">استرجاع</button></div><p id="impmsg"></p></div>'+
+  '<div class="center"><button class="link" id="reset">مسح كل التقدم</button></div>';
+  $('exp').value=btoa(unescape(encodeURIComponent(JSON.stringify(st))));
+  $('cp').onclick=()=>{try{navigator.clipboard.writeText($('exp').value).then(()=>$('cp').textContent='اتنسخ ✓')}catch(e){$('exp').select()}};
+  $('lim').onchange=e=>{st.limit=+e.target.value;save();build()};
+  $('goal').onchange=e=>{st.goal=+e.target.value;save();header();viewMe()};
+  $('auto').onchange=e=>{st.auto=e.target.checked;save()};
+  $('doimp').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('imp').value.trim()))));
+    if(!o||!o.cards)throw 0;st=Object.assign(st,o);if(!st.added)st.added=[];syncWords();save();build();header();viewMe();$('impmsg').textContent='اتسترجع ✓'}catch(e){$('impmsg').textContent='الكود مش صحيح'}};
+  let armed=false;
+  $('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='متأكد؟ دوس تاني للمسح';setTimeout(()=>{armed=false;if($('reset'))$('reset').textContent='مسح كل التقدم'},4000);return}
+    const l=st.limit,g=st.goal;st={cards:{},deck:[],out:[],added:[],nid:0,newDay:0,newCount:0,extra:0,limit:l,goal:g,auto:false,log:{},tot:0};syncWords();save();build();header();viewMe()};
+}
+
+
+/* ---------- add words + xlsx update ---------- */
+const mkEx=(w,e)=>{e=e.trim();if(!e||e.includes('"'))return e;const i=e.toLowerCase().indexOf(w.toLowerCase());return i<0?e:e.slice(0,i)+'"'+e.slice(i,i+w.length)+'"'+e.slice(i+w.length)};
+const pend=()=>st.added.filter(a=>!a.x);
+function viewAdd(){
+  const P=pend();
+  $('main').innerHTML=
+  '<div class="box"><h2>ضيف كلمة جديدة</h2>'+
+  '<input class="f l" id="aw" placeholder="Word" autocomplete="off" autocapitalize="off" spellcheck="false">'+
+  '<input class="f l" id="ap" placeholder="noun,verb  (نوع الكلمة)" autocapitalize="off">'+
+  '<input class="f" id="am" placeholder="المعنى بالعربي">'+
+  '<input class="f l" id="ae" placeholder="Example sentence (جملة فيها الكلمة)">'+
+  '<input class="f" id="an" placeholder="ملاحظات (اختياري)">'+
+  '<button class="btn" id="save" style="width:100%;margin-top:8px">حفظ الكلمة</button><div class="msg" id="amsg"></div></div>'+
+  '<div class="box"><h2>كلمات لسه مش في الإكسل ('+P.length+')</h2>'+
+  (P.length?P.map(a=>'<div class="item"><div class="t"><div class="w">'+esc(a.w)+'</div><div class="m">'+esc(a.m)+'</div></div><button class="mini off" data-del="'+a.r+'">حذف</button></div>').join(''):'<p style="color:var(--mut)">مفيش.</p>')+'</div>'+
+  '<div class="box"><h2>تحديث ملف الإكسل</h2><p>اختار ملف الإكسل من الموبايل، والتطبيق بيضيف الكلمات الجديدة في آخره بنفس التنسيق الأصفر وينزّلك نسخة جديدة. ملفك الأصلي مش بيتغير.</p>'+
+  '<input class="f" type="file" id="xf" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">'+
+  '<button class="btn" id="xgo" style="width:100%;margin-top:8px"'+(P.length?'':' disabled')+'>ضيفهم للملف ونزّله</button>'+
+  '<div class="row"><button class="btn sec" id="xtsv" style="flex:1"'+(P.length?'':' disabled')+'>أو انسخهم كجدول</button></div><div class="msg" id="xmsg"></div></div>';
+  $('save').onclick=()=>{
+    const w=$('aw').value.trim(),m=$('am').value.trim(),msg=$('amsg');
+    if(!w||!m){msg.className='msg bad';msg.textContent='لازم تكتب الكلمة ومعناها';return}
+    if(words.some(x=>x.w.toLowerCase()===w.toLowerCase())){msg.className='msg bad';msg.textContent='الكلمة دي موجودة قبل كده (دور عليها في المكتبة)';return}
+    const r=100000+(++st.nid);
+    const a={r,w,p:$('ap').value.trim().replace(/^\(|\)$/g,''),m,e:mkEx(w,$('ae').value),n:$('an').value.trim(),y:0,add:1,x:0};
+    st.added.push(a);st.deck.push(r);syncWords();save();viewAdd();
+    $('amsg').className='msg ok';$('amsg').textContent='اتضافت ✓ "'+w+'" وبقت في المذاكرة';$('aw').focus();
+  };
+  $('main').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    const r=+b.dataset.del;st.added=st.added.filter(a=>a.r!==r);st.deck=st.deck.filter(x=>x!==r);delete st.cards[r];syncWords();save();build();viewAdd()});
+  $('xtsv').onclick=()=>{
+    const t=P.map(a=>[a.w,a.p?'('+a.p+')':'',a.m,a.e,a.n].join('\t')).join('\n');
+    try{navigator.clipboard.writeText(t).then(()=>{$('xmsg').className='msg ok';$('xmsg').textContent='اتنسخ ✓ الصقه في الإكسل'})}catch(e){$('xmsg').textContent='النسخ مش متاح'}};
+  $('xgo').onclick=async()=>{
+    const f=$('xf').files[0],msg=$('xmsg');
+    if(!f){msg.className='msg bad';msg.textContent='اختار ملف الإكسل الأول';return}
+    msg.className='msg';msg.textContent='جاري التحديث...';
+    try{
+      const res=await addToXlsx(await f.arrayBuffer(),P);
+      const name=f.name.replace(/\.xlsx$/i,'')+'_updated.xlsx';
+      const u=URL.createObjectURL(res.blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+      P.forEach(x=>x.x=1);save();
+      msg.className='msg ok';
+      msg.innerHTML='اتضاف '+res.added+' كلمة'+(res.skipped?' (وتخطيت '+res.skipped+' لأنها موجودة في الملف)':'')+' ✓ نزّلت: <b dir="ltr">'+esc(name)+'</b><br><a href="'+u+'" download="'+esc(name)+'">لو التحميل ما بدأش دوس هنا</a>';
+      $('xgo').disabled=true;
+    }catch(e){msg.className='msg bad';msg.textContent='معرفتش أعدّل الملف: '+(e&&e.message||e)}
+  };
+}
+async function inflate(u8){return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
+async function deflate(u8){return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer())}
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+const xe=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const xu=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
+async function addToXlsx(buf,rows){
+  const u8=new Uint8Array(buf),dv=new DataView(buf),td=new TextDecoder(),te=new TextEncoder();
+  let e=-1;for(let i=u8.length-22;i>=Math.max(0,u8.length-65557);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}
+  if(e<0)throw new Error('الملف مش xlsx صحيح');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const ents=[];
+  for(let i=0;i<n;i++){
+    if(dv.getUint32(p,true)!==0x02014b50)throw new Error('ملف تالف');
+    const o={fl:dv.getUint16(p+8,true)&0x0800,me:dv.getUint16(p+10,true),ti:dv.getUint16(p+12,true),da:dv.getUint16(p+14,true),crc:dv.getUint32(p+16,true),cs:dv.getUint32(p+20,true),us:dv.getUint32(p+24,true)};
+    const nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lho=dv.getUint32(p+42,true);
+    o.nb=u8.slice(p+46,p+46+nl);o.name=td.decode(o.nb);
+    const ds=lho+30+dv.getUint16(lho+26,true)+dv.getUint16(lho+28,true);o.raw=u8.subarray(ds,ds+o.cs);
+    ents.push(o);p+=46+nl+el+cl;
+  }
+  const get=async name=>{const o=ents.find(x=>x.name===name);if(!o)return null;return td.decode(o.me===0?o.raw:await inflate(o.raw))};
+  const wb=await get('xl/workbook.xml'),rels=await get('xl/_rels/workbook.xml.rels');
+  if(!wb||!rels)throw new Error('الملف مش xlsx صحيح');
+  const rid=(wb.match(/<sheet\b[^>]*\br:id="([^"]+)"/)||[])[1];
+  let target=null;for(const t of rels.match(/<Relationship\b[^>]*>/g)||[]){if((t.match(/\bId="([^"]+)"/)||[])[1]===rid)target=(t.match(/\bTarget="([^"]+)"/)||[])[1]}
+  if(!target)throw new Error('مش لاقي الشيت');
+  const sp=target[0]==='/'?target.slice(1):'xl/'+target;
+  let sheet=await get(sp);if(!sheet)throw new Error('مش لاقي الشيت');
+  // shared strings
+  const ssx=await get('xl/sharedStrings.xml')||'';
+  const ss=(ssx.match(/<si\b[^>]*?\/>|<si\b[^>]*>[\s\S]*?<\/si>/g)||[]).map(x=>/<\/si>$/.test(x)?xu([...x.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(m=>m[1]).join('')):'');
+  // yellow styles
+  const sty=await get('xl/styles.xml')||'';
+  const fills=((sty.match(/<fills\b[\s\S]*?<\/fills>/)||[''])[0].match(/<fill\b[\s\S]*?<\/fill>/g)||[]);
+  const yf=new Set();fills.forEach((f,i)=>{if(/patternType="solid"/.test(f)&&/FFFFFF00/i.test(f))yf.add(i)});
+  const xfs=((sty.match(/<cellXfs\b[\s\S]*?<\/cellXfs>/)||[''])[0].match(/<xf\b[^>]*?\/>|<xf\b[^>]*>[\s\S]*?<\/xf>/g)||[]);
+  const yx=new Set();xfs.forEach((x,i)=>{const f=+((x.match(/\bfillId="(\d+)"/)||[])[1]||0);if(yf.has(f))yx.add(i)});
+  // scan column A
+  const have=new Set();let lastWord=1,yellowRow=0;
+  for(const m of sheet.matchAll(/<c r="A(\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)){
+    const r=+m[1],at=m[2],inn=m[3]||'';let t='';
+    if(/\bt="s"/.test(at)){const v=inn.match(/<v>(\d+)<\/v>/);t=v?ss[+v[1]]||'':''}
+    else if(/\bt="inlineStr"/.test(at)){t=xu([...inn.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(x=>x[1]).join(''))}
+    t=t.trim();if(!t||r===1)continue;
+    have.add(t.toLowerCase());if(r>lastWord)lastWord=r;
+    const s=+((at.match(/\bs="(\d+)"/)||[])[1]||-1);if(yx.has(s))yellowRow=r;
+  }
+  const tr=yellowRow||lastWord;
+  const trm=sheet.match(new RegExp('<row\\b[^>]*?\\br="'+tr+'"[^>]*?>'));
+  let rattr=trm?trm[0].slice(4,-1).replace(/\s*\br="\d+"/,'').replace(/\s*\bthick(Bot|Top)="\d+"/g,'').replace(/\/$/,''):'';
+  const cs={};for(const c of'ABCDE'){const m=sheet.match(new RegExp('<c r="'+c+tr+'"([^>]*?)(?:\\/>|>)'));cs[c]=m?(m[1].match(/\bs="(\d+)"/)||[])[1]:null}
+  const todo=rows.filter(r=>!have.has(r.w.trim().toLowerCase()));
+  const skipped=rows.length-todo.length;
+  if(!todo.length)throw new Error('كل الكلمات دي موجودة في الملف بالفعل');
+  // trailing empty rows
+  const allRows=sheet.match(/<row\b[^>]*?\/>|<row\b[^>]*>[\s\S]*?<\/row>/g)||[];
+  const rn=x=>+x.match(/\br="(\d+)"/)[1];
+  const tail=allRows.filter(x=>rn(x)>lastWord);
+  const maxRow=allRows.reduce((a,x)=>Math.max(a,rn(x)),0);
+  const tailEmpty=tail.every(x=>!/<v>|<is>/.test(x));
+  const start=tailEmpty?lastWord+1:maxRow+1;
+  const k=todo.length;
+  let rx='';
+  todo.forEach((a,i)=>{
+    const r=start+i,vals={A:a.w,B:a.p?'('+a.p+')':'',C:a.m,D:a.e,E:a.n};let cells='';
+    for(const c of'ABCDE'){
+      const v=String(vals[c]||'').trim(),s=cs[c]?' s="'+cs[c]+'"':'';
+      if(v)cells+='<c r="'+c+r+'"'+s+' t="inlineStr"><is><t xml:space="preserve">'+xe(v)+'</t></is></c>';
+      else if(s&&c!=='E')cells+='<c r="'+c+r+'"'+s+'/>';
+    }
+    rx+='<row r="'+r+'"'+(rattr?' '+rattr.trim():'')+'>'+cells+'</row>';
+  });
+  let shifted='';
+  if(tailEmpty){
+    for(const t of tail){sheet=sheet.replace(t,'');
+      shifted+=t.replace(/(<row\b[^>]*?\br=")(\d+)"/,(m,a,b)=>a+(+b+k)+'"').replace(/(<c\b[^>]*?\br="[A-Z]+)(\d+)"/g,(m,a,b)=>a+(+b+k)+'"')}
+  }
+  if(!/<\/sheetData>/.test(sheet))throw new Error('شكل الشيت مش مدعوم');
+  sheet=sheet.replace('</sheetData>',rx+shifted+'</sheetData>').replace(/(<dimension ref="[A-Z]+\d+:[A-Z]+)(\d+)"/,(m,a,b)=>a+(+b+k)+'"');
+  // rebuild zip
+  const sb=te.encode(sheet),sc=await deflate(sb),parts=[],cen=[];let off=0;
+  const u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];
+  for(const o of ents){
+    let me=o.me,crc=o.crc,csz=o.cs,usz=o.us,data=o.raw;
+    if(o.name===sp){me=8;crc=crc32(sb);csz=sc.length;usz=sb.length;data=sc}
+    const lh=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(o.fl),...u16(me),...u16(o.ti),...u16(o.da),...u32(crc),...u32(csz),...u32(usz),...u16(o.nb.length),0,0]);
+    parts.push(lh,o.nb,data);
+    cen.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(o.fl),...u16(me),...u16(o.ti),...u16(o.da),...u32(crc),...u32(csz),...u32(usz),...u16(o.nb.length),0,0,0,0,0,0,0,0,0,0,0,0,...u32(off)]),o.nb);
+    off+=lh.length+o.nb.length+data.length;
+  }
+  const cdSize=cen.reduce((a,x)=>a+x.length,0);
+  const eocd=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(ents.length),...u16(ents.length),...u32(cdSize),...u32(off),0,0]);
+  return{blob:new Blob([...parts,...cen,eocd],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),added:k,skipped};
+}
+
+/* ---------- shell ---------- */
+function render(){
+  header();
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+  ({study:viewStudy,quiz:viewQuiz,add:viewAdd,lib:viewLib,me:viewMe})[view]();
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  view=b.dataset.v;if(view==='study'){build()}render();window.scrollTo(0,0)});
+document.addEventListener('keydown',e=>{
+  if(view!=='study'||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(e.code==='Space'||e.code==='Enter'){e.preventDefault();flip()}
+  else if(e.code==='ArrowRight')answer(true);
+  else if(e.code==='ArrowLeft')answer(false);
+});
+const INLINE=/*INLINE*/null;
+(INLINE?Promise.resolve(INLINE):fetch('words.json').then(r=>r.json())).then(d=>{
+  base=d;load();if(!st.added)st.added=[];syncWords();build();render();
+}).catch(()=>{$('main').innerHTML='<div class="box center"><p>مقدرتش أحمل الكلمات.</p></div>'});
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js')}catch(e){}
+</script>
+</body>
+</html>

@@ -150,8 +150,7 @@ function viewStudy(){
   '<div class="scene"><div class="card'+(flipped?' flip':'')+'" id="card">'+
   '<div class="face"><button class="spk" id="spk" aria-label="نطق">🔊</button><div class="en">'+esc(w.w)+'</div><div class="pos">'+esc(w.p)+'</div><div class="hint">دوس على البطاقة عشان تشوف المعنى</div></div>'+
   '<div class="face back"><div class="ar">'+esc(w.m)+'</div><div class="ex">'+hl(w.e)+'</div>'+(w.n?'<div class="note">'+esc(w.n)+'</div>':'')+'</div>'+
-  '</div></div><div class="row"><button class="no" id="no"'+(flipped?'':' disabled')+'>لسه مش عارفها</button><button class="yes" id="yes"'+(flipped?'':' disabled')+'>عارفها</button></div>'+
-  '<div class="keys">مسطرة = قلب · ← لسه · → عارفها</div>';
+  '</div></div><div class="row"><button class="no" id="no"'+(flipped?'':' disabled')+'>لسه مش عارفها</button><button class="yes" id="yes"'+(flipped?'':' disabled')+'>عارفها</button></div>';
   $('card').onclick=flip;
   $('spk').onclick=e=>{e.stopPropagation();speak(w.w)};
   $('no').onclick=()=>answer(false);$('yes').onclick=()=>answer(true);

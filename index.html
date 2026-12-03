@@ -83,6 +83,12 @@ textarea{width:100%;height:70px;border-radius:10px;border:1px solid var(--line);
 .f.l{direction:ltr;text-align:left}
 .msg{margin-top:10px;font-size:14px;line-height:1.7}
 .msg.ok{color:var(--acc)}.msg.bad{color:var(--bad)}
+.ed{position:absolute;top:12px;right:12px;background:var(--bg);color:var(--mut);border:1px solid var(--line);border-radius:50%;width:38px;height:38px;font-size:16px;cursor:pointer;z-index:2}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px}
+.md{background:var(--card);border-radius:16px;padding:18px;width:100%;max-width:520px;margin-top:4vh}
+.md h2{margin:0 0 6px;font-size:18px}
+.md label{display:block;font-size:13px;color:var(--mut);margin-top:8px}
+.md textarea.f{height:76px;resize:vertical}
 .link{background:none;border:0;color:var(--mut);font-size:13px;text-decoration:underline;cursor:pointer}
 </style>
 </head>
@@ -101,9 +107,9 @@ textarea{width:100%;height:70px;border-radius:10px;border:1px solid var(--line);
 <script>
 const K2='flashcards-v2',K1='flashcards-v1',INT=[0,1,3,7,14,30];
 let words=[],byRow={};
-let st={cards:{},deck:[],out:[],added:[],nid:0,newDay:0,newCount:0,extra:0,limit:10,goal:20,auto:false,log:{},tot:0};
-let base=[];
-function syncWords(){words=base.concat(st.added);byRow={};words.forEach(w=>byRow[w.r]=w)}
+let st={cards:{},deck:[],out:[],added:[],edits:{},nid:0,newDay:0,newCount:0,extra:0,limit:10,goal:20,auto:false,log:{},tot:0};
+let base=[],origByRow={};
+function syncWords(){if(!st.edits)st.edits={};const all=base.concat(st.added);origByRow={};all.forEach(w=>origByRow[w.r]=w);words=all.map(w=>{const e=st.edits[w.r];return e?Object.assign({},w,e.f,{ed:1}):w});byRow={};words.forEach(w=>byRow[w.r]=w)}
 let view='study',queue=[],pos=0,flipped=false;
 let lib={q:'',f:'all',shown:60};
 let qz=null;
@@ -148,10 +154,12 @@ function viewStudy(){
   const w=byRow[queue[pos]];
   m.innerHTML='<div class="count">'+(pos+1)+' / '+queue.length+'</div>'+
   '<div class="scene"><div class="card'+(flipped?' flip':'')+'" id="card">'+
-  '<div class="face"><button class="spk" id="spk" aria-label="نطق">🔊</button><div class="en">'+esc(w.w)+'</div><div class="pos">'+esc(w.p)+'</div><div class="hint">دوس على البطاقة عشان تشوف المعنى</div></div>'+
-  '<div class="face back"><div class="ar">'+esc(w.m)+'</div><div class="ex">'+hl(w.e)+'</div>'+(w.n?'<div class="note">'+esc(w.n)+'</div>':'')+'</div>'+
-  '</div></div><div class="row"><button class="no" id="no"'+(flipped?'':' disabled')+'>لسه مش عارفها</button><button class="yes" id="yes"'+(flipped?'':' disabled')+'>عارفها</button></div>';
+  '<div class="face"><button class="ed" data-ed="1" aria-label="تعديل">✏️</button><button class="spk" id="spk" aria-label="نطق">🔊</button><div class="en">'+esc(w.w)+'</div><div class="pos">'+esc(w.p)+'</div><div class="hint">دوس على البطاقة عشان تشوف المعنى</div></div>'+
+  '<div class="face back"><button class="ed" data-ed="1" aria-label="تعديل">✏️</button><div class="ar">'+esc(w.m)+'</div><div class="ex">'+hl(w.e)+'</div>'+(w.n?'<div class="note">'+esc(w.n)+'</div>':'')+'</div>'+
+  '</div></div><div class="row"><button class="no" id="no"'+(flipped?'':' disabled')+'>لسه مش عارفها</button><button class="yes" id="yes"'+(flipped?'':' disabled')+'>عارفها</button></div>'+
+  '<div class="keys">مسطرة = قلب · ← لسه · → عارفها</div>';
   $('card').onclick=flip;
+  document.querySelectorAll('.ed').forEach(b=>b.onclick=e=>{e.stopPropagation();openEdit(w.r)});
   $('spk').onclick=e=>{e.stopPropagation();speak(w.w)};
   $('no').onclick=()=>answer(false);$('yes').onclick=()=>answer(true);
   if(st.auto&&!flipped)speak(w.w);
@@ -246,9 +254,9 @@ function libList(){
   const total=r.length;r=r.slice(0,lib.shown);
   $('list').innerHTML=r.map(w=>{
     const d=inDeck(w),c=st.cards[w.r];
-    return '<div class="item"><div class="t"><div class="w">'+(w.y?'🟡 ':w.add?'🆕 ':'')+esc(w.w)+' <small style="color:var(--mut);font-weight:400">'+esc(w.p)+'</small></div><div class="m">'+esc(w.m)+'</div></div><div class="ac">'+
+    return '<div class="item"><div class="t"><div class="w">'+(w.y?'🟡 ':w.add?'🆕 ':'')+(w.ed?'✏️ ':'')+esc(w.w)+' <small style="color:var(--mut);font-weight:400">'+esc(w.p)+'</small></div><div class="m">'+esc(w.m)+'</div></div><div class="ac">'+
     '<button class="mini'+(d?'':' off')+'" data-t="'+w.r+'">'+(d?'في المذاكرة ✓':'+ ضيف')+'</button>'+
-    (d&&!(c&&c.b>=5)?'<button class="mini off" data-k="'+w.r+'">عارفها خلاص</button>':'')+'</div></div>'}).join('')||'<p class="center" style="color:var(--mut)">مفيش نتائج</p>';
+    (d&&!(c&&c.b>=5)?'<button class="mini off" data-k="'+w.r+'">عارفها خلاص</button>':'')+'<button class="mini off" data-e="'+w.r+'">تعديل</button></div></div>'}).join('')||'<p class="center" style="color:var(--mut)">مفيش نتائج</p>';
   $('moreL').style.display=total>lib.shown?'block':'none';
   $('cntL').textContent=total+' كلمة';
 }
@@ -265,6 +273,7 @@ function viewLib(){
       if(inDeck(w)){st.deck=st.deck.filter(x=>x!==r);if(!st.out.includes(r))st.out.push(r)}
       else{st.out=st.out.filter(x=>x!==r);if(!st.deck.includes(r))st.deck.push(r)}
       save();libList()}
+    else if(t.e){openEdit(+t.e)}
     else if(t.k){const r=+t.k;st.cards[r]={b:5,d:today()+30,l:(st.cards[r]||{}).l||0};save();libList()}
   };
   libList();
@@ -296,18 +305,55 @@ function viewMe(){
   $('goal').onchange=e=>{st.goal=+e.target.value;save();header();viewMe()};
   $('auto').onchange=e=>{st.auto=e.target.checked;save()};
   $('doimp').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('imp').value.trim()))));
-    if(!o||!o.cards)throw 0;st=Object.assign(st,o);if(!st.added)st.added=[];syncWords();save();build();header();viewMe();$('impmsg').textContent='اتسترجع ✓'}catch(e){$('impmsg').textContent='الكود مش صحيح'}};
+    if(!o||!o.cards)throw 0;st=Object.assign(st,o);if(!st.added)st.added=[];if(!st.edits)st.edits={};syncWords();save();build();header();viewMe();$('impmsg').textContent='اتسترجع ✓'}catch(e){$('impmsg').textContent='الكود مش صحيح'}};
   let armed=false;
   $('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='متأكد؟ دوس تاني للمسح';setTimeout(()=>{armed=false;if($('reset'))$('reset').textContent='مسح كل التقدم'},4000);return}
-    const l=st.limit,g=st.goal;st={cards:{},deck:[],out:[],added:[],nid:0,newDay:0,newCount:0,extra:0,limit:l,goal:g,auto:false,log:{},tot:0};syncWords();save();build();header();viewMe()};
+    const l=st.limit,g=st.goal;st={cards:{},deck:[],out:[],added:[],edits:{},nid:0,newDay:0,newCount:0,extra:0,limit:l,goal:g,auto:false,log:{},tot:0};syncWords();save();build();header();viewMe()};
 }
 
+
+
+/* ---------- edit word ---------- */
+function openEdit(r){
+  const o=origByRow[r],cur=byRow[r],ed=st.edits[r];if(!o)return;
+  const inPlace=!!(o.add&&!o.x);
+  const ov=document.createElement('div');ov.className='ov';
+  ov.innerHTML='<div class="md"><h2>تعديل الكلمة</h2>'+
+  '<label>الكلمة</label><input class="f l" id="ew" value="'+esc(cur.w)+'" autocapitalize="off" spellcheck="false">'+
+  '<label>نوع الكلمة (مثال: noun,verb)</label><input class="f l" id="ep" value="'+esc(cur.p||'')+'" autocapitalize="off">'+
+  '<label>المعنى بالعربي</label><textarea class="f" id="em">'+esc(cur.m||'')+'</textarea>'+
+  '<label>الجملة (الكلمة بين علامتي " " عشان تتظلل)</label><textarea class="f l" id="ee">'+esc(cur.e||'')+'</textarea>'+
+  '<label>ملاحظات</label><textarea class="f" id="en">'+esc(cur.n||'')+'</textarea>'+
+  '<div class="msg" id="emsg"></div>'+
+  '<div class="row"><button class="btn" id="esv" style="flex:2">حفظ</button><button class="btn sec" id="ecn" style="flex:1">إلغاء</button></div>'+
+  (ed?'<div class="center" style="margin-top:8px"><button class="link" id="erv">رجّع النسخة الأصلية من الملف</button></div>':'')+'</div>';
+  document.body.appendChild(ov);
+  const done=()=>{ov.remove();syncWords();save();if(view==='lib')libList();else render()};
+  $('ecn').onclick=()=>ov.remove();
+  ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()});
+  if($('erv'))$('erv').onclick=()=>{delete st.edits[r];done()};
+  $('esv').onclick=()=>{
+    const v={w:$('ew').value.trim(),p:$('ep').value.trim().replace(/^\(|\)$/g,''),m:$('em').value.trim(),e:$('ee').value.trim(),n:$('en').value.trim()};
+    const msg=$('emsg');
+    if(!v.w||!v.m){msg.className='msg bad';msg.textContent='لازم تكتب الكلمة ومعناها';return}
+    if(words.some(x=>x.r!==r&&x.w.toLowerCase()===v.w.toLowerCase())){msg.className='msg bad';msg.textContent='فيه كلمة تانية بنفس الاسم';return}
+    v.e=mkEx(v.w,v.e);
+    if(inPlace){Object.assign(o,v)}
+    else{
+      const f={};for(const k of ['w','p','m','e','n'])if(v[k]!==(o[k]||''))f[k]=v[k];
+      if(Object.keys(f).length)st.edits[r]={ow:(ed&&ed.ow)||o.w,f,x:0};else delete st.edits[r];
+    }
+    done();
+  };
+  $('em').focus();
+}
 
 /* ---------- add words + xlsx update ---------- */
 const mkEx=(w,e)=>{e=e.trim();if(!e||e.includes('"'))return e;const i=e.toLowerCase().indexOf(w.toLowerCase());return i<0?e:e.slice(0,i)+'"'+e.slice(i,i+w.length)+'"'+e.slice(i+w.length)};
 const pend=()=>st.added.filter(a=>!a.x);
+const pendEd=()=>Object.entries(st.edits).filter(([r,e])=>!e.x);
 function viewAdd(){
-  const P=pend();
+  const P=pend(),E=pendEd();
   $('main').innerHTML=
   '<div class="box"><h2>ضيف كلمة جديدة</h2>'+
   '<input class="f l" id="aw" placeholder="Word" autocomplete="off" autocapitalize="off" spellcheck="false">'+
@@ -318,9 +364,9 @@ function viewAdd(){
   '<button class="btn" id="save" style="width:100%;margin-top:8px">حفظ الكلمة</button><div class="msg" id="amsg"></div></div>'+
   '<div class="box"><h2>كلمات لسه مش في الإكسل ('+P.length+')</h2>'+
   (P.length?P.map(a=>'<div class="item"><div class="t"><div class="w">'+esc(a.w)+'</div><div class="m">'+esc(a.m)+'</div></div><button class="mini off" data-del="'+a.r+'">حذف</button></div>').join(''):'<p style="color:var(--mut)">مفيش.</p>')+'</div>'+
-  '<div class="box"><h2>تحديث ملف الإكسل</h2><p>اختار ملف الإكسل من الموبايل، والتطبيق بيضيف الكلمات الجديدة في آخره بنفس التنسيق الأصفر وينزّلك نسخة جديدة. ملفك الأصلي مش بيتغير.</p>'+
+  '<div class="box"><h2>تحديث ملف الإكسل</h2><p>اختار ملف الإكسل من الموبايل، والتطبيق بيضيف الكلمات الجديدة في آخره بنفس التنسيق الأصفر، وبيطبّق تعديلاتك على الكلمات الموجودة، وينزّلك نسخة جديدة. ملفك الأصلي مش بيتغير.</p><p>كلمات جديدة: <b>'+P.length+'</b> · تعديلات: <b>'+E.length+'</b></p>'+
   '<input class="f" type="file" id="xf" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">'+
-  '<button class="btn" id="xgo" style="width:100%;margin-top:8px"'+(P.length?'':' disabled')+'>ضيفهم للملف ونزّله</button>'+
+  '<button class="btn" id="xgo" style="width:100%;margin-top:8px"'+(P.length||E.length?'':' disabled')+'>ضيفهم للملف ونزّله</button>'+
   '<div class="row"><button class="btn sec" id="xtsv" style="flex:1"'+(P.length?'':' disabled')+'>أو انسخهم كجدول</button></div><div class="msg" id="xmsg"></div></div>';
   $('save').onclick=()=>{
     const w=$('aw').value.trim(),m=$('am').value.trim(),msg=$('amsg');
@@ -341,12 +387,13 @@ function viewAdd(){
     if(!f){msg.className='msg bad';msg.textContent='اختار ملف الإكسل الأول';return}
     msg.className='msg';msg.textContent='جاري التحديث...';
     try{
-      const res=await addToXlsx(await f.arrayBuffer(),P);
+      const edl=E.map(([r,e])=>({r:+r,ow:e.ow,w:e.f.w||e.ow,f:e.f}));
+      const res=await addToXlsx(await f.arrayBuffer(),P,edl);
       const name=f.name.replace(/\.xlsx$/i,'')+'_updated.xlsx';
       const u=URL.createObjectURL(res.blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
-      P.forEach(x=>x.x=1);save();
+      P.forEach(x=>x.x=1);res.applied.forEach(r=>{const e=st.edits[r];if(e){e.x=1;e.ow=e.f.w||e.ow}});save();
       msg.className='msg ok';
-      msg.innerHTML='اتضاف '+res.added+' كلمة'+(res.skipped?' (وتخطيت '+res.skipped+' لأنها موجودة في الملف)':'')+' ✓ نزّلت: <b dir="ltr">'+esc(name)+'</b><br><a href="'+u+'" download="'+esc(name)+'">لو التحميل ما بدأش دوس هنا</a>';
+      msg.innerHTML='اتضاف '+res.added+' كلمة وتعدّل '+res.applied.length+(res.skipped?' (وتخطيت '+res.skipped+' لأنها موجودة في الملف)':'')+(res.missing.length?' — '+res.missing.length+' تعديل ما لقيتش كلمته في الملف':'')+' ✓ نزّلت: <b dir="ltr">'+esc(name)+'</b><br><a href="'+u+'" download="'+esc(name)+'">لو التحميل ما بدأش دوس هنا</a>';
       $('xgo').disabled=true;
     }catch(e){msg.className='msg bad';msg.textContent='معرفتش أعدّل الملف: '+(e&&e.message||e)}
   };
@@ -357,7 +404,7 @@ const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for
 function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
 const xe=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const xu=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
-async function addToXlsx(buf,rows){
+async function addToXlsx(buf,rows,edits){edits=edits||[];
   const u8=new Uint8Array(buf),dv=new DataView(buf),td=new TextDecoder(),te=new TextEncoder();
   let e=-1;for(let i=u8.length-22;i>=Math.max(0,u8.length-65557);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}
   if(e<0)throw new Error('الملف مش xlsx صحيح');
@@ -388,13 +435,13 @@ async function addToXlsx(buf,rows){
   const xfs=((sty.match(/<cellXfs\b[\s\S]*?<\/cellXfs>/)||[''])[0].match(/<xf\b[^>]*?\/>|<xf\b[^>]*>[\s\S]*?<\/xf>/g)||[]);
   const yx=new Set();xfs.forEach((x,i)=>{const f=+((x.match(/\bfillId="(\d+)"/)||[])[1]||0);if(yf.has(f))yx.add(i)});
   // scan column A
-  const have=new Set();let lastWord=1,yellowRow=0;
+  const have=new Set(),rowOf=new Map();let lastWord=1,yellowRow=0;
   for(const m of sheet.matchAll(/<c r="A(\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)){
     const r=+m[1],at=m[2],inn=m[3]||'';let t='';
     if(/\bt="s"/.test(at)){const v=inn.match(/<v>(\d+)<\/v>/);t=v?ss[+v[1]]||'':''}
     else if(/\bt="inlineStr"/.test(at)){t=xu([...inn.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(x=>x[1]).join(''))}
     t=t.trim();if(!t||r===1)continue;
-    have.add(t.toLowerCase());if(r>lastWord)lastWord=r;
+    have.add(t.toLowerCase());rowOf.set(t.toLowerCase(),r);if(r>lastWord)lastWord=r;
     const s=+((at.match(/\bs="(\d+)"/)||[])[1]||-1);if(yx.has(s))yellowRow=r;
   }
   const tr=yellowRow||lastWord;
@@ -403,7 +450,33 @@ async function addToXlsx(buf,rows){
   const cs={};for(const c of'ABCDE'){const m=sheet.match(new RegExp('<c r="'+c+tr+'"([^>]*?)(?:\\/>|>)'));cs[c]=m?(m[1].match(/\bs="(\d+)"/)||[])[1]:null}
   const todo=rows.filter(r=>!have.has(r.w.trim().toLowerCase()));
   const skipped=rows.length-todo.length;
-  if(!todo.length)throw new Error('كل الكلمات دي موجودة في الملف بالفعل');
+  const colIdx=c=>c.charCodeAt(0);
+  const setCell=(row,col,val)=>{
+    const rowRe=new RegExp('<row\\b[^>]*?\\br="'+row+'"[^>]*?(?:\\/>|>[\\s\\S]*?<\\/row>)');
+    const rm=sheet.match(rowRe);if(!rm)return false;
+    let rx=rm[0];
+    const cRe=new RegExp('<c r="'+col+row+'"[^>]*?(?:\\/>|>[\\s\\S]*?<\\/c>)');
+    const cm=rx.match(cRe);
+    const sm=cm?cm[0].match(/^<c\b[^>]*?\bs="(\d+)"/):null;
+    const sa=sm?' s="'+sm[1]+'"':'';
+    const nc=val?'<c r="'+col+row+'"'+sa+' t="inlineStr"><is><t xml:space="preserve">'+xe(val)+'</t></is></c>':'<c r="'+col+row+'"'+sa+'/>';
+    if(cm)rx=rx.replace(cm[0],()=>nc);
+    else{
+      if(/\/>$/.test(rx)&&!/<\/row>/.test(rx))rx=rx.replace(/\/>$/,'></row>');
+      let ins=false;
+      for(const m of rx.matchAll(/<c r="([A-Z]+)\d+"/g)){if(colIdx(m[1])>colIdx(col)){rx=rx.replace(m[0],()=>nc+m[0]);ins=true;break}}
+      if(!ins)rx=rx.replace('</row>',()=>nc+'</row>');
+    }
+    sheet=sheet.replace(rm[0],()=>rx);return true;
+  };
+  const applied=[],missing=[],FM=[['w','A'],['p','B'],['m','C'],['e','D'],['n','E']];
+  for(const ed of edits){
+    const row=rowOf.get(String(ed.ow||'').toLowerCase())||rowOf.get(String(ed.w||'').toLowerCase());
+    if(!row){missing.push(ed.r);continue}
+    for(const [k,c] of FM){if(k in ed.f){let v=ed.f[k];if(k==='p'&&v)v='('+v+')';setCell(row,c,v)}}
+    applied.push(ed.r);
+  }
+  if(!todo.length&&!applied.length)throw new Error(edits.length?'مش لاقي الكلمات المعدّلة في الملف ده (استخدم أحدث نسخة)':'كل الكلمات دي موجودة في الملف بالفعل');
   // trailing empty rows
   const allRows=sheet.match(/<row\b[^>]*?\/>|<row\b[^>]*>[\s\S]*?<\/row>/g)||[];
   const rn=x=>+x.match(/\br="(\d+)"/)[1];
@@ -429,20 +502,29 @@ async function addToXlsx(buf,rows){
   }
   if(!/<\/sheetData>/.test(sheet))throw new Error('شكل الشيت مش مدعوم');
   sheet=sheet.replace('</sheetData>',rx+shifted+'</sheetData>').replace(/(<dimension ref="[A-Z]+\d+:[A-Z]+)(\d+)"/,(m,a,b)=>a+(+b+k)+'"');
+  // when cells with formulas were overwritten, drop calcChain (Excel rebuilds it)
+  const repl={};const skip=new Set();
+  if(applied.length){
+    skip.add('xl/calcChain.xml');
+    repl['xl/_rels/workbook.xml.rels']=rels.replace(/<Relationship\b[^>]*calcChain[^>]*\/>/,'');
+    const ct=await get('[Content_Types].xml');if(ct)repl['[Content_Types].xml']=ct.replace(/<Override\b[^>]*calcChain[^>]*\/>/,'');
+  }
+  repl[sp]=sheet;
+  const kept=ents.filter(o=>!skip.has(o.name));
   // rebuild zip
-  const sb=te.encode(sheet),sc=await deflate(sb),parts=[],cen=[];let off=0;
+  const parts=[],cen=[];let off=0;
   const u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];
-  for(const o of ents){
+  for(const o of kept){
     let me=o.me,crc=o.crc,csz=o.cs,usz=o.us,data=o.raw;
-    if(o.name===sp){me=8;crc=crc32(sb);csz=sc.length;usz=sb.length;data=sc}
+    if(o.name in repl){const b=te.encode(repl[o.name]),c=await deflate(b);me=8;crc=crc32(b);csz=c.length;usz=b.length;data=c}
     const lh=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(o.fl),...u16(me),...u16(o.ti),...u16(o.da),...u32(crc),...u32(csz),...u32(usz),...u16(o.nb.length),0,0]);
     parts.push(lh,o.nb,data);
     cen.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(o.fl),...u16(me),...u16(o.ti),...u16(o.da),...u32(crc),...u32(csz),...u32(usz),...u16(o.nb.length),0,0,0,0,0,0,0,0,0,0,0,0,...u32(off)]),o.nb);
     off+=lh.length+o.nb.length+data.length;
   }
   const cdSize=cen.reduce((a,x)=>a+x.length,0);
-  const eocd=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(ents.length),...u16(ents.length),...u32(cdSize),...u32(off),0,0]);
-  return{blob:new Blob([...parts,...cen,eocd],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),added:k,skipped};
+  const eocd=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(kept.length),...u16(kept.length),...u32(cdSize),...u32(off),0,0]);
+  return{blob:new Blob([...parts,...cen,eocd],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),added:todo.length,skipped,applied,missing};
 }
 
 /* ---------- shell ---------- */

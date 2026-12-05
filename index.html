@@ -6,8 +6,8 @@
 <title>Kalam — كلام</title>
 <meta name="theme-color" content="#14584a"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1b;--mut:#6b6a64;--line:#e3e1d8;--acc:#1f6f5c;--accbg:#e3f1ed;--bad:#b4472f;--badbg:#f8e6e1;--hl:#fff1a8;--gold:#b7791f}
-@media(prefers-color-scheme:dark){:root{--bg:#161614;--card:#222220;--ink:#f1efe8;--mut:#a09e94;--line:#34332f;--acc:#5fc3a8;--accbg:#1e332d;--bad:#e8856c;--badbg:#3a231d;--hl:#5a4d10;--gold:#e0b04a}}
+:root{--bl:#1f5fa8;--blbg:#e1ecf8;--bg:#f6f5f1;--card:#fff;--ink:#1d1d1b;--mut:#6b6a64;--line:#e3e1d8;--acc:#1f6f5c;--accbg:#e3f1ed;--bad:#b4472f;--badbg:#f8e6e1;--hl:#fff1a8;--gold:#b7791f}
+@media(prefers-color-scheme:dark){:root{--bl:#7fb2ee;--blbg:#1b2c42;--bg:#161614;--card:#222220;--ink:#f1efe8;--mut:#a09e94;--line:#34332f;--acc:#5fc3a8;--accbg:#1e332d;--bad:#e8856c;--badbg:#3a231d;--hl:#5a4d10;--gold:#e0b04a}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,'Noto Sans Arabic','Segoe UI',Tahoma,sans-serif;min-height:100vh}
 .wrap{max-width:560px;margin:0 auto;padding:14px 16px 96px}
@@ -89,6 +89,18 @@ textarea{width:100%;height:70px;border-radius:10px;border:1px solid var(--line);
 .md h2{margin:0 0 6px;font-size:18px}
 .md label{display:block;font-size:13px;color:var(--mut);margin-top:8px}
 .md textarea.f{height:76px;resize:vertical}
+.study{display:flex;flex-direction:column;min-height:calc(100vh - 170px)}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px 0}
+.top{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:6px}
+.big{display:flex;align-items:baseline;gap:6px;margin-bottom:8px}
+.big b{font-size:38px;line-height:1;color:var(--acc)}.big span{font-size:22px;color:var(--mut)}
+.big em{font-style:normal;font-size:13px;color:var(--mut);margin-inline-start:auto}
+.wl{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;direction:ltr}
+.wc{font-size:12px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.wc.dn{background:var(--accbg);color:var(--acc);border-color:var(--acc);text-decoration:line-through}
+.wc.cu{border-color:var(--ink);color:var(--ink);font-weight:700}
+.row3 button{font-size:15px;padding:14px 4px}
+.gr{background:var(--accbg);color:var(--acc)}.bl{background:var(--blbg);color:var(--bl)}.rd{background:var(--badbg);color:var(--bad)}
 .link{background:none;border:0;color:var(--mut);font-size:13px;text-decoration:underline;cursor:pointer}
 </style>
 </head>
@@ -107,10 +119,10 @@ textarea{width:100%;height:70px;border-radius:10px;border:1px solid var(--line);
 <script>
 const K2='flashcards-v2',K1='flashcards-v1',INT=[0,1,3,7,14,30];
 let words=[],byRow={};
-let st={cards:{},deck:[],out:[],added:[],edits:{},nid:0,newDay:0,newCount:0,extra:0,limit:10,goal:20,auto:false,log:{},tot:0};
+let st={cards:{},deck:[],out:[],added:[],edits:{},nid:0,size:20,auto:false,log:{},tot:0,batch:null,cs:{},mem:[],v3:0};
 let base=[],origByRow={};
 function syncWords(){if(!st.edits)st.edits={};const all=base.concat(st.added);origByRow={};all.forEach(w=>origByRow[w.r]=w);words=all.map(w=>{const e=st.edits[w.r];return e?Object.assign({},w,e.f,{ed:1}):w});byRow={};words.forEach(w=>byRow[w.r]=w)}
-let view='study',queue=[],pos=0,flipped=false;
+let view='study',queue=[],pos=0,flipped=false,qDue=0,qNew=0;
 let lib={q:'',f:'all',shown:60};
 let qz=null;
 const $=id=>document.getElementById(id);
@@ -120,69 +132,98 @@ const hl=e=>esc(e).replace(/&quot;([^&]+?)&quot;/g,'<mark>$1</mark>');
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function save(){try{localStorage.setItem(K2,JSON.stringify(st))}catch(e){}}
 function load(){
-  try{const s=JSON.parse(localStorage.getItem(K2));if(s&&s.cards){st=Object.assign(st,s);return}}catch(e){}
+  try{const s=JSON.parse(localStorage.getItem(K2));if(s&&s.cards){st=Object.assign(st,s);fix();return}}catch(e){}
   try{const o=JSON.parse(localStorage.getItem(K1));
     if(o&&o.cards){const ys=words.filter(w=>w.y).map(w=>w.r);
       for(const k in o.cards){if(ys[k]!=null)st.cards[ys[k]]=o.cards[k]}
-      st.limit=o.limit||10;save()}}catch(e){}
+      fix();save()}}catch(e){}
 }
-const inDeck=w=>st.out.includes(w.r)?false:(w.y||st.deck.includes(w.r));
+const inPool=w=>!st.mem.includes(w.r)&&(w.y||st.deck.includes(w.r));
+const inBatch=w=>!!(st.batch&&st.batch.rows.includes(w.r));
+const isDone=r=>!!(st.batch&&st.batch.done.includes(r));
+function fix(){
+  if(!st.added)st.added=[];if(!st.edits)st.edits={};if(!st.mem)st.mem=[];if(!st.cs)st.cs={};if(!st.deck)st.deck=[];if(!st.log)st.log={};if(!st.size)st.size=20;
+  if(!st.v3){for(const r in (st.cards||{})){if(st.cards[r].b>=4&&!st.mem.includes(+r))st.mem.push(+r)}st.v3=1}
+}
 function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
 function streak(){let d=today(),s=0;if(!st.log[d])d--;while(st.log[d]>0){s++;d--}return s}
 function bump(){const t=today();st.log[t]=(st.log[t]||0)+1;st.tot++;
   const keys=Object.keys(st.log);if(keys.length>90)keys.sort((a,b)=>a-b).slice(0,keys.length-90).forEach(k=>delete st.log[k])}
-function header(){const n=st.log[today()]||0;$('cStreak').textContent='🔥 '+streak();$('cToday').textContent=n+'/'+st.goal}
+function header(){$('cStreak').textContent='🔥 '+streak();const b=st.batch;$('cToday').textContent=b?b.done.length+'/'+b.rows.length:'0/0'}
 
 /* ---------- study ---------- */
+let celebrate=null;
+function fillBatch(){
+  const b=st.batch;
+  const pool=words.filter(w=>inPool(w)&&!b.rows.includes(w.r));
+  pool.sort((x,y)=>{const A=x.add?1:0,B=y.add?1:0;return B-A||(A&&B?y.r-x.r:0)});
+  while(b.rows.length<st.size&&pool.length)b.rows.push(pool.shift().r);
+}
+function ensureBatch(){if(!st.batch||!st.batch.rows.length){st.batch={rows:[],done:[]};fillBatch()}}
 function build(){
-  const t=today();
-  if(st.newDay!==t){st.newDay=t;st.newCount=0;st.extra=0}
-  const due=[],fresh=[];
-  words.forEach(w=>{if(!inDeck(w))return;const c=st.cards[w.r];if(c){if(c.d<=t)due.push(w.r)}else fresh.push(w.r)});
-  const room=Math.max(0,st.limit+st.extra-st.newCount);
-  queue=shuffle(due).concat(fresh.slice(0,room));pos=0;flipped=false;
+  ensureBatch();const b=st.batch;
+  b.rows=b.rows.filter(r=>byRow[r]);b.done=b.done.filter(r=>b.rows.includes(r));
+  queue=shuffle(b.rows.filter(r=>!b.done.includes(r)));pos=0;flipped=false;
+}
+function checkBatch(){
+  const b=st.batch;
+  if(b&&b.rows.length&&b.rows.every(r=>b.done.includes(r))){
+    b.rows.forEach(r=>{if(!st.mem.includes(r))st.mem.push(r);delete st.cs[r]});
+    celebrate={n:b.rows.length};st.batch=null;ensureBatch();return true;
+  }
+  return false;
 }
 function viewStudy(){
   const m=$('main');
-  if(pos>=queue.length){
-    const left=words.filter(w=>inDeck(w)&&!st.cards[w.r]).length;
-    m.innerHTML='<div class="box center"><h2>خلصت جلسة النهارده 🎉</h2><p>الكلمات اللي مش عارفها هترجعلك بكرة في المراجعة.</p>'+
-      (left?'<button class="btn" id="more">ذاكر 5 كلمات جديدة كمان</button>':'<p>مفيش كلمات جديدة في المذاكرة. ضيف من المكتبة.</p>')+'</div>';
-    const b=$('more');if(b)b.onclick=()=>{st.extra+=5;save();build();render()};
+  if(celebrate){
+    m.innerHTML='<div class="box center"><h2>خلصت الدفعة 🎉</h2><p>'+celebrate.n+' كلمة اتنقلت لـ "برا المذاكرة" (محفوظة).</p>'+
+      (st.batch&&st.batch.rows.length?'<p>الدفعة الجاية: '+st.batch.rows.length+' كلمة جاهزة.</p><button class="btn" id="nxt">ابدأ الدفعة الجاية</button>':'<p>مفيش كلمات تانية في المذاكرة. ضيف كلمات جديدة من ➕ إضافة، أو رجّع كلمات من المكتبة.</p>')+'</div>';
+    const b=$('nxt');if(b)b.onclick=()=>{celebrate=null;build();render()};
     return;
   }
-  const w=byRow[queue[pos]];
-  m.innerHTML='<div class="count">'+(pos+1)+' / '+queue.length+'</div>'+
-  '<div class="scene"><div class="card'+(flipped?' flip':'')+'" id="card">'+
+  if(!st.batch||!st.batch.rows.length){
+    m.innerHTML='<div class="box center"><h2>مفيش كلمات في المذاكرة</h2><p>ضيف كلمات من تبويب ➕ إضافة، أو رجّع كلمات من المكتبة (برا المذاكرة ← رجّعها للمذاكرة).</p></div>';return}
+  if(pos>=queue.length)build();
+  const b=st.batch,n=b.rows.length,d=b.done.length,cur=queue[pos],w=byRow[cur];
+  if(!w){build();return viewStudy()}
+  m.innerHTML='<div class="study"><div class="top"><div class="big"><b>'+d+'</b><span>/ '+n+'</span><em>خلصت من الكلمات الحالية</em></div>'+
+  '<div class="bar"><i style="width:'+(n?d/n*100:0)+'%"></i></div>'+
+  '<div class="wl">'+b.rows.map(r=>{const x=byRow[r];return '<span class="wc'+(b.done.includes(r)?' dn':(r===cur?' cu':''))+'">'+esc(x?x.w:'')+'</span>'}).join('')+'</div></div>'+
+  '<div class="mid"><div class="scene"><div class="card'+(flipped?' flip':'')+'" id="card">'+
   '<div class="face"><button class="ed" data-ed="1" aria-label="تعديل">✏️</button><button class="spk" id="spk" aria-label="نطق">🔊</button><div class="en">'+esc(w.w)+'</div><div class="pos">'+esc(w.p)+'</div><div class="hint">دوس على البطاقة عشان تشوف المعنى</div></div>'+
   '<div class="face back"><button class="ed" data-ed="1" aria-label="تعديل">✏️</button><div class="ar">'+esc(w.m)+'</div><div class="ex">'+hl(w.e)+'</div>'+(w.n?'<div class="note">'+esc(w.n)+'</div>':'')+'</div>'+
-  '</div></div><div class="row"><button class="no" id="no"'+(flipped?'':' disabled')+'>لسه مش عارفها</button><button class="yes" id="yes"'+(flipped?'':' disabled')+'>عارفها</button></div>'+
-  '<div class="keys">مسطرة = قلب · ← لسه · → عارفها</div>';
+  '</div></div><div class="row row3"><button class="gr" id="bg"'+(flipped?'':' disabled')+'>🟢 عارفها</button><button class="bl" id="bb"'+(flipped?'':' disabled')+'>🔵 نص نص</button><button class="rd" id="br"'+(flipped?'':' disabled')+'>🔴 مش عارفها</button></div></div></div>';
   $('card').onclick=flip;
-  document.querySelectorAll('.ed').forEach(b=>b.onclick=e=>{e.stopPropagation();openEdit(w.r)});
+  document.querySelectorAll('.ed').forEach(x=>x.onclick=e=>{e.stopPropagation();openEdit(w.r)});
   $('spk').onclick=e=>{e.stopPropagation();speak(w.w)};
-  $('no').onclick=()=>answer(false);$('yes').onclick=()=>answer(true);
+  $('bg').onclick=()=>answer('g');$('bb').onclick=()=>answer('b');$('br').onclick=()=>answer('r');
   if(st.auto&&!flipped)speak(w.w);
 }
-function flip(){if(view!=='study'||pos>=queue.length)return;flipped=!flipped;const c=$('card');if(c)c.classList.toggle('flip',flipped);['no','yes'].forEach(i=>{const b=$(i);if(b)b.disabled=!flipped});
+function flip(){if(view!=='study'||pos>=queue.length||celebrate)return;flipped=!flipped;const c=$('card');if(c)c.classList.toggle('flip',flipped);['bg','bb','br'].forEach(i=>{const b=$(i);if(b)b.disabled=!flipped});
   if(flipped&&st.auto){speak(byRow[queue[pos]].e.replace(/"/g,''))}}
-function answer(ok){
-  if(view!=='study'||!flipped||pos>=queue.length)return;
-  const r=queue[pos],t=today();let c=st.cards[r];
-  if(!c){c=st.cards[r]={b:0,d:t,l:0};st.newCount++}
-  if(ok){c.b=Math.min(c.b+1,5);c.d=t+INT[c.b]}
-  else{c.b=0;c.d=t;c.l=(c.l||0)+1;queue.splice(Math.min(queue.length,pos+5),0,r)}
-  bump();save();pos++;flipped=false;render();
+/* green = done | blue = shows once more (then done) | red = shows soon, needs two greens */
+function answer(lv){
+  if(view!=='study'||!flipped||pos>=queue.length||celebrate)return;
+  const r=queue[pos],b=st.batch,c=st.cs[r]||(st.cs[r]={need:1,bc:0});
+  let done=false,gap=0;
+  if(lv==='g'){c.need-=1;if(c.need<=0)done=true;else gap=5}
+  else if(lv==='b'){c.bc+=1;if(c.bc>=2&&c.need<=1)done=true;else gap=8}
+  else{c.need=2;c.bc=0;gap=3}
+  queue.splice(pos,1);
+  if(done){if(!b.done.includes(r))b.done.push(r);delete st.cs[r]}
+  else queue.splice(Math.min(queue.length,pos+gap),0,r);
+  bump();flipped=false;checkBatch();save();render();
 }
+function memorize(r){if(!st.mem.includes(r))st.mem.push(r);const b=st.batch;if(b&&b.rows.includes(r)&&!b.done.includes(r))b.done.push(r);delete st.cs[r];checkBatch();save();header()}
+function unmemorize(r){st.mem=st.mem.filter(x=>x!==r);const w=byRow[r];if(w&&!w.y&&!st.deck.includes(r))st.deck.push(r);if(st.batch)st.batch.done=st.batch.done.filter(x=>x!==r);save();header()}
 
 /* ---------- quiz ---------- */
 const quoted=w=>{const m=w.e.match(/"([^"]+)"/);return m?m[1]:null};
 function startQuiz(){
-  const pool=words.filter(w=>inDeck(w)&&st.cards[w.r]);
+  const pool=words.filter(w=>inBatch(w)||st.mem.includes(w.r));
   if(pool.length<4){qz={err:true};return}
-  pool.sort((a,b)=>st.cards[a.r].b-st.cards[b.r].b||Math.random()-.5);
-  const pick=shuffle(pool.slice(0,Math.min(10,pool.length)));
-  const all=words.filter(inDeck);const src=all.length>=8?all:words;
+  const pick=shuffle(pool.slice()).slice(0,10);
+  const all=words.filter(inPool);const src=all.length>=8?all:words;
   qz={items:pick.map((w,i)=>{
     const q=quoted(w);
     if(i%2===1&&q){return{t:'cloze',w,ans:q}}
@@ -190,16 +231,17 @@ function startQuiz(){
     for(const x of d){if(ms.size>=4)break;if(x.m&&!ms.has(x.m))ms.add(x.m)}
     return{t:'mcq',w,opts:shuffle([...ms])}}),i:0,score:0,wrong:[],done:false,answered:false,res:null};
 }
-function grade(ok,w){if(ok){qz.score++}else{qz.wrong.push(w);const c=st.cards[w.r];if(c){c.b=0;c.d=today();c.l=(c.l||0)+1}}bump();save();header()}
+function grade(ok,w){if(ok){qz.score++}else{qz.wrong.push(w)}bump();save();header()}
 function viewQuiz(){
   const m=$('main');
-  if(!qz){m.innerHTML='<div class="box center"><h2>اختبار سريع ✍️</h2><p>10 أسئلة من الكلمات اللي ذاكرتها: اختيار من متعدد، وكتابة الكلمة الناقصة في الجملة.</p><button class="btn" id="go">ابدأ</button></div>';$('go').onclick=()=>{startQuiz();render()};return}
-  if(qz.err){m.innerHTML='<div class="box center"><h2>لسه بدري</h2><p>لازم تذاكر 4 كلمات على الأقل من البطاقات الأول.</p><button class="btn" id="ok">تمام</button></div>';$('ok').onclick=()=>{qz=null;view='study';render()};return}
+  if(!qz){m.innerHTML='<div class="box center"><h2>اختبار سريع ✍️</h2><p>10 أسئلة من كلماتك الحالية والمحفوظة: اختيار من متعدد، وكتابة الكلمة الناقصة في الجملة.</p><button class="btn" id="go">ابدأ</button></div>';$('go').onclick=()=>{startQuiz();render()};return}
+  if(qz.err){m.innerHTML='<div class="box center"><h2>لسه بدري</h2><p>الاختبار بيتعمل من كلماتك الحالية والمحفوظة. لازم يكون عندك 4 كلمات على الأقل.</p><button class="btn" id="ok">تمام</button></div>';$('ok').onclick=()=>{qz=null;view='study';render()};return}
   if(qz.i>=qz.items.length){
     m.innerHTML='<div class="box center"><h2>النتيجة: '+qz.score+' / '+qz.items.length+'</h2>'+
-    (qz.wrong.length?'<p>الكلمات اللي غلطت فيها (هترجعلك في المراجعة):</p>'+qz.wrong.map(w=>'<p style="margin:2px"><b dir="ltr">'+esc(w.w)+'</b> — '+esc(w.m)+'</p>').join(''):'<p>كله صح! 👏</p>')+
-    '<br><button class="btn" id="again">اختبار تاني</button></div>';
-    $('again').onclick=()=>{startQuiz();render()};return}
+    (qz.wrong.length?'<p>الكلمات اللي غلطت فيها:</p>'+qz.wrong.map(w=>'<p style="margin:2px"><b dir="ltr">'+esc(w.w)+'</b> — '+esc(w.m)+'</p>').join(''):'<p>كله صح! 👏</p>')+
+    (qz.wrong.some(w=>st.mem.includes(w.r))?'<br><button class="btn sec" id="back">رجّع الغلط للمذاكرة</button> ':'<br>')+'<button class="btn" id="again">اختبار تاني</button></div>';
+    $('again').onclick=()=>{startQuiz();render()};
+    const bk=$('back');if(bk)bk.onclick=()=>{qz.wrong.forEach(w=>{if(st.mem.includes(w.r))unmemorize(w.r)});bk.remove()};return}
   const it=qz.items[qz.i],w=it.w;
   let h='<div class="count">'+(qz.i+1)+' / '+qz.items.length+'</div><div class="box">';
   if(it.t==='mcq'){
@@ -243,56 +285,51 @@ function nextBtn(){
 }
 
 /* ---------- library ---------- */
-const FILTERS=[['all','الكل'],['deck','في المذاكرة'],['y','الصفراء'],['no','برا المذاكرة'],['hard','الصعبة']];
+const FILTERS=[['all','الكل'],['cur','المراجعة الحالية'],['pool','في المذاكرة'],['mem','برا المذاكرة (محفوظة)']];
+function fcount(f){return f==='all'?words.length:f==='cur'?(st.batch?st.batch.rows.length:0):f==='pool'?words.filter(inPool).length:words.filter(w=>!inPool(w)).length}
+function statusOf(w){if(inBatch(w))return isDone(w.r)?'تمت ✓ (في المراجعة الحالية)':'في المراجعة الحالية';if(!inPool(w))return 'محفوظة';return 'في المذاكرة · لسه ما جاش دورها'}
 function libList(){
   const q=lib.q.trim().toLowerCase();
   let r=words.filter(w=>{
     if(q&&!(w.w.toLowerCase().includes(q)||w.m.includes(q)))return false;
-    const c=st.cards[w.r];
-    switch(lib.f){case 'deck':return inDeck(w);case 'y':return w.y;case 'no':return !inDeck(w);case 'hard':return c&&(c.l||0)>=2;}
+    switch(lib.f){case 'cur':return inBatch(w);case 'pool':return inPool(w);case 'mem':return !inPool(w)}
     return true});
   const total=r.length;r=r.slice(0,lib.shown);
   $('list').innerHTML=r.map(w=>{
-    const d=inDeck(w),c=st.cards[w.r];
-    return '<div class="item"><div class="t"><div class="w">'+(w.y?'🟡 ':w.add?'🆕 ':'')+(w.ed?'✏️ ':'')+esc(w.w)+' <small style="color:var(--mut);font-weight:400">'+esc(w.p)+'</small></div><div class="m">'+esc(w.m)+'</div></div><div class="ac">'+
-    '<button class="mini'+(d?'':' off')+'" data-t="'+w.r+'">'+(d?'في المذاكرة ✓':'+ ضيف')+'</button>'+
-    (d&&!(c&&c.b>=5)?'<button class="mini off" data-k="'+w.r+'">عارفها خلاص</button>':'')+'<button class="mini off" data-e="'+w.r+'">تعديل</button></div></div>'}).join('')||'<p class="center" style="color:var(--mut)">مفيش نتائج</p>';
+    const pl=inPool(w);
+    return '<div class="item"><div class="t"><div class="w">'+(w.add?'🆕 ':'')+(w.ed?'✏️ ':'')+esc(w.w)+' <small style="color:var(--mut);font-weight:400">'+esc(w.p)+'</small></div><div class="m">'+esc(w.m)+'</div><div class="m" style="font-size:12px;color:var(--acc)">'+statusOf(w)+'</div></div><div class="ac">'+
+    (pl?'<button class="mini" data-m="'+w.r+'">حفظتها ✓</button>':'<button class="mini off" data-b="'+w.r+'">رجّعها للمذاكرة</button>')+
+    '<button class="mini off" data-e="'+w.r+'">تعديل</button></div></div>'}).join('')||'<p class="center" style="color:var(--mut)">مفيش نتائج</p>';
   $('moreL').style.display=total>lib.shown?'block':'none';
-  $('cntL').textContent=total+' كلمة';
+  $('cntL').textContent=(lib.f==='cur'&&st.batch)?('لازم تراجع '+st.batch.rows.length+' كلمة · خلصت '+st.batch.done.length):(total+' كلمة');
 }
 function viewLib(){
   $('main').innerHTML='<input class="search" id="sq" placeholder="دور على كلمة (إنجليزي أو عربي)" value="'+esc(lib.q)+'">'+
-  '<div class="filters">'+FILTERS.map(f=>'<button data-f="'+f[0]+'" class="'+(lib.f===f[0]?'on':'')+'">'+f[1]+'</button>').join('')+'</div>'+
+  '<div class="filters">'+FILTERS.map(f=>'<button data-f="'+f[0]+'" class="'+(lib.f===f[0]?'on':'')+'">'+f[1]+' ('+fcount(f[0])+')</button>').join('')+'</div>'+
   '<div class="count" id="cntL" style="margin-top:0"></div><div id="list"></div><div class="center"><button class="btn sec" id="moreL">المزيد</button></div>';
   $('sq').oninput=e=>{lib.q=e.target.value;lib.shown=60;libList()};
   document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{lib.f=b.dataset.f;lib.shown=60;viewLib()});
   $('moreL').onclick=()=>{lib.shown+=60;libList()};
   $('list').onclick=e=>{
     const t=e.target.dataset;
-    if(t.t){const r=+t.t,w=byRow[r];
-      if(inDeck(w)){st.deck=st.deck.filter(x=>x!==r);if(!st.out.includes(r))st.out.push(r)}
-      else{st.out=st.out.filter(x=>x!==r);if(!st.deck.includes(r))st.deck.push(r)}
-      save();libList()}
-    else if(t.e){openEdit(+t.e)}
-    else if(t.k){const r=+t.k;st.cards[r]={b:5,d:today()+30,l:(st.cards[r]||{}).l||0};save();libList()}
+    if(t.e){openEdit(+t.e)}
+    else if(t.m){memorize(+t.m);viewLib()}
+    else if(t.b){unmemorize(+t.b);viewLib()}
   };
   libList();
 }
 
 /* ---------- stats & settings ---------- */
 function viewMe(){
-  let nw=0,ln=0,dn=0,hard=0;
-  words.forEach(w=>{if(!inDeck(w))return;const c=st.cards[w.r];if(!c)nw++;else if(c.b>=4)dn++;else ln++;if(c&&(c.l||0)>=2)hard++});
   const t=today(),days=[];for(let i=13;i>=0;i--)days.push(st.log[t-i]||0);
-  const mx=Math.max(1,...days),n=st.log[t]||0,tot=nw+ln+dn;
+  const mx=Math.max(1,...days),pool=words.filter(inPool).length,memo=words.length-pool;
+  const cur=st.batch?st.batch.rows.length:0,dn=st.batch?st.batch.done.length:0;
   $('main').innerHTML=
-  '<div class="grid3"><div class="stat"><b>🔥 '+streak()+'</b><span>أيام متتالية</span></div><div class="stat"><b>'+st.tot+'</b><span>مراجعة كلية</span></div><div class="stat"><b>'+hard+'</b><span>كلمات صعبة</span></div></div>'+
-  '<div class="box"><h2>هدف النهارده: '+n+' / '+st.goal+'</h2><div class="bar"><i style="width:'+Math.min(100,n/st.goal*100)+'%"></i></div></div>'+
+  '<div class="grid3"><div class="stat"><b>🔥 '+streak()+'</b><span>أيام متتالية</span></div><div class="stat"><b>'+st.tot+'</b><span>مراجعة كلية</span></div><div class="stat"><b>'+memo+'</b><span>برا المذاكرة (محفوظة)</span></div></div>'+
+  '<div class="box"><h2>الكلمات الحالية: خلصت '+dn+' من '+cur+'</h2><div class="bar"><i style="width:'+(cur?dn/cur*100:0)+'%"></i></div><p>في المذاكرة: '+pool+' كلمة</p></div>'+
   '<div class="box"><h2>آخر 14 يوم</h2><div class="chart">'+days.map(d=>'<i style="height:'+(d/mx*100)+'%" title="'+d+'"></i>').join('')+'</div><div class="lab"><span>-14</span><span>اليوم</span></div></div>'+
-  '<div class="box"><h2>الكلمات في المذاكرة ('+tot+')</h2><div class="bar"><i style="width:'+(tot?dn/tot*100:0)+'%"></i></div><p>جديدة: '+nw+' · بتتعلم: '+ln+' · اتثبتت: '+dn+'</p></div>'+
   '<div class="box"><h2>الإعدادات</h2>'+
-  '<label class="set">كلمات جديدة يومياً<select id="lim">'+[5,10,15,20,30].map(x=>'<option'+(st.limit===x?' selected':'')+'>'+x+'</option>').join('')+'</select></label>'+
-  '<label class="set">هدف المراجعات اليومي<select id="goal">'+[10,20,30,50,100].map(x=>'<option'+(st.goal===x?' selected':'')+'>'+x+'</option>').join('')+'</select></label>'+
+  '<label class="set">عدد كلمات الدفعة<select id="size">'+[10,15,20,30].map(x=>'<option'+(st.size===x?' selected':'')+'>'+x+'</option>').join('')+'</select></label>'+
   '<label class="set">نطق تلقائي<input type="checkbox" id="auto"'+(st.auto?' checked':'')+'></label></div>'+
   '<div class="box"><h2>نسخة احتياطية</h2><p>التقدم محفوظ في المتصفح ده بس. انسخ الكود ده وحطه في أي جهاز تاني.</p>'+
   '<textarea id="exp" readonly></textarea><div class="row"><button class="btn sec" id="cp" style="flex:1">نسخ</button></div>'+
@@ -301,17 +338,14 @@ function viewMe(){
   '<div class="center"><button class="link" id="reset">مسح كل التقدم</button></div>';
   $('exp').value=btoa(unescape(encodeURIComponent(JSON.stringify(st))));
   $('cp').onclick=()=>{try{navigator.clipboard.writeText($('exp').value).then(()=>$('cp').textContent='اتنسخ ✓')}catch(e){$('exp').select()}};
-  $('lim').onchange=e=>{st.limit=+e.target.value;save();build()};
-  $('goal').onchange=e=>{st.goal=+e.target.value;save();header();viewMe()};
+  $('size').onchange=e=>{st.size=+e.target.value;save()};
   $('auto').onchange=e=>{st.auto=e.target.checked;save()};
   $('doimp').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('imp').value.trim()))));
-    if(!o||!o.cards)throw 0;st=Object.assign(st,o);if(!st.added)st.added=[];if(!st.edits)st.edits={};syncWords();save();build();header();viewMe();$('impmsg').textContent='اتسترجع ✓'}catch(e){$('impmsg').textContent='الكود مش صحيح'}};
+    if(!o||!o.cards)throw 0;st=Object.assign(st,o);fix();syncWords();ensureBatch();save();build();header();viewMe();$('impmsg').textContent='اتسترجع ✓'}catch(e){$('impmsg').textContent='الكود مش صحيح'}};
   let armed=false;
   $('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='متأكد؟ دوس تاني للمسح';setTimeout(()=>{armed=false;if($('reset'))$('reset').textContent='مسح كل التقدم'},4000);return}
-    const l=st.limit,g=st.goal;st={cards:{},deck:[],out:[],added:[],edits:{},nid:0,newDay:0,newCount:0,extra:0,limit:l,goal:g,auto:false,log:{},tot:0};syncWords();save();build();header();viewMe()};
+    const sz=st.size;st={cards:{},deck:[],out:[],added:[],edits:{},nid:0,size:sz,auto:false,log:{},tot:0,batch:null,cs:{},mem:[],v3:1};syncWords();ensureBatch();save();build();header();viewMe()};
 }
-
-
 
 /* ---------- edit word ---------- */
 function openEdit(r){
@@ -374,11 +408,11 @@ function viewAdd(){
     if(words.some(x=>x.w.toLowerCase()===w.toLowerCase())){msg.className='msg bad';msg.textContent='الكلمة دي موجودة قبل كده (دور عليها في المكتبة)';return}
     const r=100000+(++st.nid);
     const a={r,w,p:$('ap').value.trim().replace(/^\(|\)$/g,''),m,e:mkEx(w,$('ae').value),n:$('an').value.trim(),y:0,add:1,x:0};
-    st.added.push(a);st.deck.push(r);syncWords();save();viewAdd();
+    st.added.push(a);st.deck.push(r);syncWords();if(st.batch&&st.batch.rows.length)st.batch.rows.push(r);else ensureBatch();save();viewAdd();
     $('amsg').className='msg ok';$('amsg').textContent='اتضافت ✓ "'+w+'" وبقت في المذاكرة';$('aw').focus();
   };
   $('main').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
-    const r=+b.dataset.del;st.added=st.added.filter(a=>a.r!==r);st.deck=st.deck.filter(x=>x!==r);delete st.cards[r];syncWords();save();build();viewAdd()});
+    const r=+b.dataset.del;st.added=st.added.filter(a=>a.r!==r);st.deck=st.deck.filter(x=>x!==r);delete st.cs[r];if(st.batch){st.batch.rows=st.batch.rows.filter(x=>x!==r);st.batch.done=st.batch.done.filter(x=>x!==r)}syncWords();build();save();viewAdd()});
   $('xtsv').onclick=()=>{
     const t=P.map(a=>[a.w,a.p?'('+a.p+')':'',a.m,a.e,a.n].join('\t')).join('\n');
     try{navigator.clipboard.writeText(t).then(()=>{$('xmsg').className='msg ok';$('xmsg').textContent='اتنسخ ✓ الصقه في الإكسل'})}catch(e){$('xmsg').textContent='النسخ مش متاح'}};
@@ -538,12 +572,11 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
 document.addEventListener('keydown',e=>{
   if(view!=='study'||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
   if(e.code==='Space'||e.code==='Enter'){e.preventDefault();flip()}
-  else if(e.code==='ArrowRight')answer(true);
-  else if(e.code==='ArrowLeft')answer(false);
+  else if(e.key==='1')answer('g');else if(e.key==='2')answer('b');else if(e.key==='3')answer('r');
 });
 const INLINE=/*INLINE*/null;
 (INLINE?Promise.resolve(INLINE):fetch('words.json').then(r=>r.json())).then(d=>{
-  base=d;load();if(!st.added)st.added=[];syncWords();build();render();
+  base=d;load();fix();syncWords();ensureBatch();save();build();render();
 }).catch(()=>{$('main').innerHTML='<div class="box center"><p>مقدرتش أحمل الكلمات.</p></div>'});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js')}catch(e){}
